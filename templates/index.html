@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal del Paciente - Sistema de Salud</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col justify-between font-sans text-gray-800">
+
+    <header class="bg-blue-700 text-white shadow-md p-4">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold flex items-center gap-2">
+                🏥 Historia Clínica Digital
+            </h1>
+            <span class="text-xs bg-blue-800 px-3 py-1 rounded-full font-medium border border-blue-500">Autogestión</span>
+        </div>
+    </header>
+
+    <main class="max-w-md w-full mx-auto p-4 flex-grow flex flex-col justify-center">
+        <div class="bg-white rounded-2xl shadow-xl p-6 border border-gray-100">
+            <h2 class="text-2xl font-bold text-center text-gray-800 mb-1">Ficha del Paciente</h2>
+            <p class="text-gray-500 text-sm text-center mb-6">Valida tu identidad para descargar tu credencial digital de acceso institucional.</p>
+
+            <form method="POST" class="space-y-4">
+                <div>
+                    <label for="dni" class="block text-sm font-semibold text-gray-600 mb-1">Número de DNI</label>
+                    <input type="text" name="dni" id="dni" value="{{ dni or '' }}" placeholder="Ingresa tu documento" required
+                           class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-lg font-mono tracking-wider text-center">
+                </div>
+                <button type="submit" 
+                        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition-all flex justify-center items-center gap-2 text-lg">
+                    🔍 Consultar Ficha
+                </button>
+            </form>
+
+            {% if error %}
+            <div class="mt-6 bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded-xl text-sm font-medium">
+                ⚠️ {{ error }}
+            </div>
+            {% endif %}
+            {% if exito %}
+            <div class="mt-6 bg-emerald-50 border-l-4 border-emerald-500 text-emerald-700 p-4 rounded-xl text-sm font-medium text-center">
+                ✅ {{ exito }}
+            </div>
+            {% endif %}
+
+            {% if paciente %}
+            <div class="mt-8 border-t pt-6 border-gray-100 space-y-6">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-center">
+                    <span class="text-emerald-700 font-bold text-xs tracking-widest block mb-1">✓ USUARIO REGISTRADO</span>
+                    <h3 class="text-xl font-bold text-gray-800">{{ paciente[2] }}, {{ paciente[1] }}</h3>
+                    <p class="text-gray-500 text-sm font-mono mt-0.5">DNI: {{ paciente[0] }}</p>
+                </div>
+
+                <div class="flex flex-col items-center justify-center bg-gray-50 rounded-xl p-5 border border-gray-100 text-center shadow-inner">
+                    <span class="text-gray-600 font-semibold text-sm mb-4">Tu Identificador QR Institucional</span>
+                    <div class="bg-white p-3 rounded-xl shadow-md border border-gray-200">
+                        <img src="/qr/{{ paciente[0] }}" alt="Código QR de validación" class="w-44 h-44">
+                    </div>
+                    <p class="text-xs text-gray-400 mt-4 max-w-[240px]">Presenta este código al personal de recepción para confirmar asistencia o agilizar tus admisiones.</p>
+                </div>
+            </div>
+            <div class="mt-8 border-t pt-6 border-gray-200">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                        📅 Agendar Nuevo Turno
+                    </h3>
+                    
+                    <form action="/agendar" method="POST" class="space-y-4 bg-gray-50 p-4 rounded-xl border border-gray-200">
+                        <input type="hidden" name="dni_paciente" value="{{ paciente[0] }}">
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-600 mb-1">Especialidad y Profesional</label>
+                            <select name="medico" required class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 bg-white">
+                                <option value="" disabled selected>Selecciona un médico...</option>
+                                {% for m in medicos %}
+                                    <option value="{{ m[0] }}">Dr/a. {{ m[2] }}, {{ m[1] }} - {{ m[3] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-600 mb-1">Fecha</label>
+                                <input type="text" name="fecha" placeholder="Ej: 25/06/2026" required class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 text-center">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-600 mb-1">Hora</label>
+                                <input type="time" name="hora" required class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 text-center">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-lg shadow transition-all mt-2">
+                            Confirmar Turno
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <footer class="bg-gray-800 text-gray-400 text-center py-4 text-xs font-light">
+        <p>&copy; 2026 Red de Información Sanitaria. Conexión de Alta Seguridad.</p>
+    </footer>
+
+</body>
+</html>
